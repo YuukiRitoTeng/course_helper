@@ -63,7 +63,10 @@ void main() async {
 
   await NotificationService().initialize();
 
-  await EasemobIM().initialize();
+  // The upstream IM SDK only supports Android/iOS; keep Windows startup independent.
+  if (!Platform.isWindows) {
+    await EasemobIM().initialize();
+  }
 
   runApp(const MyApp());
 }

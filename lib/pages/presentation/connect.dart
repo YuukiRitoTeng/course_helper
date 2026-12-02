@@ -18,6 +18,9 @@ class _WebSocketKeepAliveHandler extends TaskHandler {
 
 mixin _ConnectMixin on _PresentationPageStateBase {
   Future<void> _startForegroundService() async {
+    // Windows has no flutter_foreground_task implementation; WebSocket runs in-process.
+    if (Platform.isWindows) return;
+
     // 请求忽略电池优化
     final pref = StorageManager.prefs;
     // 对于各个厂商的定制系统 无法获取到电池优化的状态
@@ -71,6 +74,7 @@ mixin _ConnectMixin on _PresentationPageStateBase {
   }
 
   Future<void> _stopForegroundService() async {
+    if (Platform.isWindows) return;
     if (await FlutterForegroundTask.isRunningService) {
       await FlutterForegroundTask.stopService();
     }

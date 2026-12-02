@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tencent_captcha/flutter_tencent_captcha.dart';
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import '../api/login.dart';
 import '../models/user.dart';
@@ -215,7 +216,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    if (PlatformManager().isRainClassroom) {
+    if (PlatformManager().isRainClassroom && !Platform.isWindows) {
       TencentCaptcha.init(Constant.tCaptchaAppId);
     }
     if (widget.initialLoginType == 'captcha') {
@@ -377,6 +378,15 @@ class _LoginPageState extends State<LoginPage> {
 
   /// 显示腾讯验证码并进行验证
   Future<bool?> _showTencentCaptcha() async {
+    if (Platform.isWindows) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Windows 版暂不支持腾讯验证码，请使用短信验证码登录')),
+        );
+      }
+      return false;
+    }
+
     final config = TencentCaptchaConfig(
       bizState: 'tencent-captcha',
       enableDarkMode: Theme.of(context).brightness == Brightness.dark

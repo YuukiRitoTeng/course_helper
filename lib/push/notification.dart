@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'dart:io' show Platform;
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -12,6 +13,10 @@ class NotificationService {
 
   Future<void> initialize() async {
     if (_initialized) return;
+    if (Platform.isWindows) {
+      _initialized = true;
+      return;
+    }
 
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosSettings = DarwinInitializationSettings(
@@ -31,6 +36,7 @@ class NotificationService {
     String? payload,
     required AndroidNotificationDetails androidDetails,
   }) async {
+    if (Platform.isWindows) return;
     await initialize();
 
     const darwinDetails = DarwinNotificationDetails(

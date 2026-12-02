@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:convert';
 import '../models/user.dart';
 import '../platform.dart';
@@ -138,7 +139,7 @@ class AccountManager {
       // 如果没有当前会话，自动设置为当前账户
       if (!hasActiveSession()) {
         await setCurrentSession(user.uid);
-        if (user.imAccount != null) {
+        if (user.imAccount != null && !Platform.isWindows) {
           EasemobIM().login(user.imAccount!['userName']!, user.imAccount!['password']!);
         }
       }

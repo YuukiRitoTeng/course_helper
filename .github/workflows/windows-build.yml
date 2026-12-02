@@ -34,6 +34,21 @@ jobs:
           if (!(Test-Path "windows/CMakeLists.txt")) {
             flutter create --platforms=windows --project-name course_helper .
           }
+      - name: Apply MSVC compatibility definition
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $path = "windows/CMakeLists.txt"
+          $content = Get-Content -Raw $path
+          $anchor = 'function(APPLY_STANDARD_SETTINGS TARGET)'
+          $definition = '  target_compile_definitions(${TARGET} PRIVATE "_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS")'
+          if (!$content.Contains($anchor)) {
+            throw "Flutter Windows CMake template changed: APPLY_STANDARD_SETTINGS not found"
+          }
+          if (!$content.Contains("_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS")) {
+            $content = $content.Replace($anchor, "$anchor`r`n$definition")
+            Set-Content -Path $path -Value $content -NoNewline -Encoding utf8
+          }
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze

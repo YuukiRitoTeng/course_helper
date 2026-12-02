@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -306,7 +307,7 @@ class _AccountsPageState extends State<AccountsPage> with TickerProviderStateMix
                 size: 30
               )
             ),
-          if (isCurrentAccount && PlatformManager().isChaoxing)
+          if (isCurrentAccount && PlatformManager().isChaoxing && !Platform.isWindows)
             IconButton(
               icon: Icon(
                 EasemobIM().isLoggedIn ?

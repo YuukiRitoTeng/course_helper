@@ -1,0 +1,63 @@
+name: Windows Desktop Build
+
+on:
+  push:
+    branches:
+      - build/windows-v1.2.5
+    paths:
+      - ".github/workflows/windows-build.yml"
+      - "lib/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "windows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.8"
+          channel: stable
+          cache: true
+      - name: Generate Windows runner
+        shell: pwsh
+        run: |
+          if (!(Test-Path "windows/CMakeLists.txt")) {
+            flutter create --platforms=windows --project-name course_helper .
+          }
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze --no-pub
+      - name: Build Windows x64
+        run: flutter build windows --release
+      - name: Package portable ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = (Select-String -Path "pubspec.yaml" -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Trim()
+          $source = "build/windows/x64/runner/Release"
+          if (!(Test-Path "$source/course_helper.exe")) {
+            throw "Expected executable not found: $source/course_helper.exe"
+          }
+          $package = "CourseHelper_$($version)_windows_x64"
+          New-Item -ItemType Directory -Path $package | Out-Null
+          Copy-Item "$source/*" $package -Recurse -Force
+          Compress-Archive -Path $package -DestinationPath "$package.zip" -Force
+          Get-FileHash "$package.zip" -Algorithm SHA256 | Format-List
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: CourseHelper-windows-x64-v1.2.5
+          path: CourseHelper_1.2.5_windows_x64.zip
+          if-no-files-found: error
+          retention-days: 30
